@@ -4,7 +4,7 @@
     "type": "wordpress-plugin",
     "license": "MIT (Modified)",
     "require": {
-        "php": ">=8.4",
+        "php": ">=8.6",
         "bleedingdeacons/beacon": "^1.0",
         "psr/container": "^1.1 || ^2.0"
     },
@@ -48,7 +48,7 @@
         "bleedingdeacons/wp-mocks": "^3.0",
         "mockery/mockery": "^1.6",
         "pestphp/pest": "^5.2",
-        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^13.0",
         "squizlabs/php_codesniffer": "^4.0",
         "szepeviktor/phpstan-wordpress": "^2.0"
