@@ -3,8 +3,8 @@ Contributors: thebleedingdeacons
 Tags: rota, shifts, telephony, responders, scheduling
 Requires at least: 6.0
 Tested up to: 7.1.1
-Stable tag: 1.14.3
-Build date: 2026/12/05 21:59:32
+Stable tag: 1.15.0
+Build date: 2026/12/05 23:25:36
 Requires PHP: 8.6
 License: MIT (Modified)
 
