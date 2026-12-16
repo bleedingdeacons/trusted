@@ -5,7 +5,7 @@ Requires at least: 6.0
 Tested up to: 7.1.1
 Stable tag: 1.15.1
 Build date: 2026/12/16 02:58:43
-Requires PHP: 8.6
+Requires PHP: 8.5
 License: MIT (Modified)
 
 A 7-day telephone shift rota manager built on the Unity plugin.
@@ -28,7 +28,7 @@ Rota and assignment data lives in custom database tables behind an interface / f
 == Requirements ==
 
 * WordPress 6.0+
-* PHP 8.6+
+* PHP 8.5+
 * Unity plugin — required. Trusted boots on Unity's `unity/loaded` hook and uses Unity's `MemberRepository`.
 * Advanced Custom Fields (free) — required for editing templates. Manual slot editing and assignment work without it.
 
