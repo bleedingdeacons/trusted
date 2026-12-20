@@ -40,13 +40,14 @@ final class ShiftSignup
      * The day's shifts for a member to choose from.
      *
      * For a filled shift it carries the assigned responder's display name (so a
-     * member can see who is covering it) but never their email or telephone. Open
-     * shifts carry an empty `assignee`.
+     * member can see who is covering it) and member ID, but never their email or
+     * telephone: a caller that shows those looks them up by the ID, under its own
+     * rules. Open shifts carry an empty `assignee` and an `assignee_id` of 0.
      *
      * When $memberId is given, each shift is flagged `is_mine` so the caller can
      * offer that member a way to remove their own sign-up.
      *
-     * @return array<int, array{id:int, date:string, start:string, end:string, label:string, is_open:bool, assignee:string, is_mine:bool}>
+     * @return array<int, array{id:int, date:string, start:string, end:string, label:string, is_open:bool, assignee:string, assignee_id:int, is_mine:bool}>
      */
     public function openShiftsForDate(string $date, ?string $memberId = null): array
     {
@@ -56,23 +57,26 @@ final class ShiftSignup
             $assignments = $slot->assignments();
             $isOpen      = $assignments === [];
 
-            $assignee = '';
-            $isMine   = false;
+            $assignee   = '';
+            $assigneeId = 0;
+            $isMine     = false;
             if (! $isOpen) {
-                $member   = $assignments[0]->member();
-                $assignee = $member !== null ? $member->name() : '';
-                $isMine   = $memberId !== null && $assignments[0]->memberId() === $memberId;
+                $member     = $assignments[0]->member();
+                $assignee   = $member !== null ? $member->name() : '';
+                $assigneeId = (int) $assignments[0]->memberId();
+                $isMine     = $memberId !== null && $assignments[0]->memberId() === $memberId;
             }
 
             $out[] = [
-                'id'       => (int) $slot->id(),
-                'date'     => $slot->slotDate(),
-                'start'    => $slot->startTime(),
-                'end'      => ShiftTime::toShown($slot->endTime()),
-                'label'    => $slot->label(),
-                'is_open'  => $isOpen,
-                'assignee' => $assignee,
-                'is_mine'  => $isMine,
+                'id'          => (int) $slot->id(),
+                'date'        => $slot->slotDate(),
+                'start'       => $slot->startTime(),
+                'end'         => ShiftTime::toShown($slot->endTime()),
+                'label'       => $slot->label(),
+                'is_open'     => $isOpen,
+                'assignee'    => $assignee,
+                'assignee_id' => $assigneeId,
+                'is_mine'     => $isMine,
             ];
         }
 
