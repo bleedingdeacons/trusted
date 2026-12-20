@@ -123,6 +123,7 @@ describe('openShiftsForDate', function () {
         expect($shifts)->toHaveCount(1)
             ->and($shifts[0]['is_open'])->toBeTrue()
             ->and($shifts[0]['assignee'])->toBe('')
+            ->and($shifts[0]['assignee_id'])->toBe(0)
             ->and($shifts[0]['is_mine'])->toBeFalse();
     });
 
@@ -135,7 +136,8 @@ describe('openShiftsForDate', function () {
         $shifts = makeSignup([1 => $rota])->openShiftsForDate(DATE);
 
         expect($shifts[0]['is_open'])->toBeFalse()
-            ->and($shifts[0]['assignee'])->toBe('Jane S');
+            ->and($shifts[0]['assignee'])->toBe('Jane S')
+            ->and($shifts[0]['assignee_id'])->toBe(99);
 
         // The whole point of the projection: a member browsing the day sees who
         // is covering, never how to contact them.
