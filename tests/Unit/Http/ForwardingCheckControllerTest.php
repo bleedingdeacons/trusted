@@ -97,8 +97,8 @@ it('registers the check and sync routes under the calendar\'s namespace', functi
     $this->controller->registerRoutes();
 
     expect($registered)->toBe([
-        [RestController::NAMESPACE, '/forwarding-check', 'GET'],
-        [RestController::NAMESPACE, '/forwarding-sync', 'POST'],
+        [RestController::REST_NAMESPACE, '/forwarding-check', 'GET'],
+        [RestController::REST_NAMESPACE, '/forwarding-sync', 'POST'],
     ]);
 });
 

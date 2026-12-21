@@ -86,7 +86,7 @@ describe('the localised payload', function () {
         $this->assets->enqueue(CALENDAR_HOOK);
 
         expect(localizedData())
-            ->restRoot->toEndWith(RestController::NAMESPACE)
+            ->restRoot->toEndWith(RestController::REST_NAMESPACE)
             ->nonce->toBe('nonce-wp_rest', 'the REST nonce action must be wp_rest');
     });
 

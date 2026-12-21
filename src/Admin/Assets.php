@@ -38,7 +38,7 @@ final class Assets
         );
 
         wp_localize_script('trusted-calendar', 'TrustedData', [
-            'restRoot'  => esc_url_raw(rest_url(RestController::NAMESPACE)),
+            'restRoot'  => esc_url_raw(rest_url(RestController::REST_NAMESPACE)),
             'nonce'     => wp_create_nonce('wp_rest'),
             // Where calendar.js asks for a fresh nonce when this one expires.
             'ajaxUrl'   => admin_url('admin-ajax.php'),

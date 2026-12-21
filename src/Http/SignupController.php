@@ -30,7 +30,7 @@ use WP_REST_Server;
  */
 final class SignupController
 {
-    public const NAMESPACE = 'trusted/v1';
+    public const REST_NAMESPACE = 'trusted/v1';
 
     public function __construct(private ShiftSignup $signup)
     {
@@ -38,7 +38,7 @@ final class SignupController
 
     public function registerRoutes(): void
     {
-        register_rest_route(self::NAMESPACE, '/signup/shifts/(?P<date>\d{4}-\d{2}-\d{2})', [
+        register_rest_route(self::REST_NAMESPACE, '/signup/shifts/(?P<date>\d{4}-\d{2}-\d{2})', [
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => [$this, 'shifts'],
             'permission_callback' => [$this, 'can'],
@@ -47,13 +47,13 @@ final class SignupController
             ],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/signup', [
+        register_rest_route(self::REST_NAMESPACE, '/signup', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'signUp'],
             'permission_callback' => [$this, 'canWrite'],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/signup/(?P<rota>\d+)', [
+        register_rest_route(self::REST_NAMESPACE, '/signup/(?P<rota>\d+)', [
             'methods'             => WP_REST_Server::DELETABLE,
             'callback'            => [$this, 'removeSignUp'],
             'permission_callback' => [$this, 'canWrite'],
@@ -82,7 +82,7 @@ final class SignupController
         WP_REST_Server $server,
         WP_REST_Request $request
     ): WP_REST_Response {
-        if (str_starts_with(ltrim((string) $request->get_route(), '/'), self::NAMESPACE . '/signup')) {
+        if (str_starts_with(ltrim((string) $request->get_route(), '/'), self::REST_NAMESPACE . '/signup')) {
             $response->header('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0, private');
         }
 
