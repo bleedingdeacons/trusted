@@ -29,7 +29,7 @@ use WP_REST_Server;
  */
 final class RestController
 {
-    public const NAMESPACE = 'trusted/v1';
+    public const REST_NAMESPACE = 'trusted/v1';
 
     public function __construct(
         private RotaRepositoryInterface $rota,
@@ -44,7 +44,7 @@ final class RestController
 
     public function registerRoutes(): void
     {
-        register_rest_route(self::NAMESPACE, '/week/(?P<start>\d{4}-\d{2}-\d{2})', [
+        register_rest_route(self::REST_NAMESPACE, '/week/(?P<start>\d{4}-\d{2}-\d{2})', [
             [
                 'methods'             => WP_REST_Server::READABLE,
                 'callback'            => [$this, 'getWeek'],
@@ -63,7 +63,7 @@ final class RestController
             ],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/week/(?P<start>\d{4}-\d{2}-\d{2})/assignments', [
+        register_rest_route(self::REST_NAMESPACE, '/week/(?P<start>\d{4}-\d{2}-\d{2})/assignments', [
             'methods'             => WP_REST_Server::DELETABLE,
             'callback'            => [$this, 'clearWeekAssignments'],
             'permission_callback' => [$this, 'can'],
@@ -72,13 +72,13 @@ final class RestController
             ],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/rota', [
+        register_rest_route(self::REST_NAMESPACE, '/rota', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'createSlot'],
             'permission_callback' => [$this, 'can'],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/rota/(?P<id>\d+)', [
+        register_rest_route(self::REST_NAMESPACE, '/rota/(?P<id>\d+)', [
             [
                 'methods'             => WP_REST_Server::EDITABLE,
                 'callback'            => [$this, 'updateSlot'],
@@ -91,43 +91,43 @@ final class RestController
             ],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/assignment', [
+        register_rest_route(self::REST_NAMESPACE, '/assignment', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'createAssignment'],
             'permission_callback' => [$this, 'can'],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/assignments', [
+        register_rest_route(self::REST_NAMESPACE, '/assignments', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'bulkAssign'],
             'permission_callback' => [$this, 'can'],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/assignment/(?P<id>\d+)', [
+        register_rest_route(self::REST_NAMESPACE, '/assignment/(?P<id>\d+)', [
             'methods'             => WP_REST_Server::DELETABLE,
             'callback'            => [$this, 'deleteAssignment'],
             'permission_callback' => [$this, 'can'],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/members', [
+        register_rest_route(self::REST_NAMESPACE, '/members', [
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => [$this, 'getMembers'],
             'permission_callback' => [$this, 'can'],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/templates', [
+        register_rest_route(self::REST_NAMESPACE, '/templates', [
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => [$this, 'getTemplates'],
             'permission_callback' => [$this, 'can'],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/apply-template', [
+        register_rest_route(self::REST_NAMESPACE, '/apply-template', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'applyTemplate'],
             'permission_callback' => [$this, 'can'],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/template-from-week', [
+        register_rest_route(self::REST_NAMESPACE, '/template-from-week', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'createTemplateFromWeek'],
             'permission_callback' => [$this, 'can'],

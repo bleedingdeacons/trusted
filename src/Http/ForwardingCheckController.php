@@ -67,13 +67,13 @@ final class ForwardingCheckController
 
     public function registerRoutes(): void
     {
-        register_rest_route(RestController::NAMESPACE, '/forwarding-check', [
+        register_rest_route(RestController::REST_NAMESPACE, '/forwarding-check', [
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => [$this, 'check'],
             'permission_callback' => [$this, 'can'],
         ]);
 
-        register_rest_route(RestController::NAMESPACE, '/forwarding-sync', [
+        register_rest_route(RestController::REST_NAMESPACE, '/forwarding-sync', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'sync'],
             'permission_callback' => [$this, 'can'],
