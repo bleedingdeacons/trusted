@@ -353,16 +353,38 @@ describe('templates', function () {
     });
 
     it('applies a template to the snapped week', function () {
-        // An empty template (no shift fields) applies cleanly, creating nothing.
-        Functions\expect('get_post_meta')->andReturn('');
+        Functions\when('get_post_type')->justReturn(\TRUSTED_TEMPLATE_POST_TYPE);
+        Functions\when('get_post_status')->justReturn('publish');
+        Functions\when('get_post_meta')->alias(
+            static fn (int $id, string $key): string => $key === 'trusted_shifts_mon' ? '09:00-12:00 | Morning' : ''
+        );
 
         $data = $this->controller->applyTemplate(restRequest([
             'template_id' => 3, 'week_start' => '2026-07-22', 'replace' => true,
         ]))->get_data();
 
-        expect($data['created'])->toBe(0)
+        expect($data['created'])->toBe(1)
             ->and($data['week_start'])->toBe('2026-07-20');
     });
+
+    it('refuses a template it cannot fill the week from, and keeps the week', function (string $status, string $code, int $http) {
+        Functions\when('get_post_type')->justReturn(\TRUSTED_TEMPLATE_POST_TYPE);
+        Functions\when('get_post_status')->justReturn($status);
+        Functions\when('get_post_meta')->justReturn('');
+        $this->rota->save((new RotaFactory())->create('2026-07-20', '08:00', '09:00', 'Old'));
+
+        $result = $this->controller->applyTemplate(restRequest([
+            'template_id' => 3, 'week_start' => '2026-07-22', 'replace' => true,
+        ]));
+
+        expect($result)->toBeInstanceOf(WP_Error::class)
+            ->and($result->get_error_code())->toBe($code)
+            ->and($result->get_error_data())->toBe(['status' => $http])
+            ->and($this->rota->findForWeek('2026-07-20'))->toHaveCount(1);
+    })->with([
+        'binned' => ['trash', 'trusted_not_found', 404],
+        'empty'  => ['publish', 'trusted_template_empty', 422],
+    ]);
 
     it('validates creating a template from a week', function (array $params) {
         expect($this->controller->createTemplateFromWeek(restRequest($params)))->toBeInstanceOf(WP_Error::class);

@@ -84,13 +84,36 @@ final class TemplateApplicator
         return $byDay;
     }
 
+    /** Whether this ID is a template that can be applied: one that options() offers. */
+    public function exists(int $templateId): bool
+    {
+        return get_post_type($templateId) === \TRUSTED_TEMPLATE_POST_TYPE
+            && get_post_status($templateId) === 'publish';
+    }
+
+    /** Whether a template has at least one shift that can be read. */
+    public function hasShifts(int $templateId): bool
+    {
+        return array_filter($this->shiftsForTemplate($templateId)) !== [];
+    }
+
     /**
      * Apply a template to the 7 days starting at $weekStart (a Monday, Y-m-d).
+     *
+     * A template with no shifts does nothing, even when replacing: there is
+     * nothing to put in the week, so what it already has is left alone.
      *
      * @return Rota[] The slots that were created.
      */
     public function apply(int $templateId, string $weekStart, bool $replace = false): array
     {
+        // Read before anything is deleted.
+        $shiftsByDay = $this->shiftsForTemplate($templateId);
+
+        if (array_filter($shiftsByDay) === []) {
+            return [];
+        }
+
         if ($replace) {
             $this->rota->deleteWeek($weekStart);
         }
@@ -103,9 +126,8 @@ final class TemplateApplicator
             $existing[$this->slotKey($slot->slotDate(), $slot->startTime(), $slot->endTime())] = true;
         }
 
-        $shiftsByDay = $this->shiftsForTemplate($templateId);
-        $monday      = $this->date($weekStart);
-        $created     = [];
+        $monday  = $this->date($weekStart);
+        $created = [];
 
         foreach ($shiftsByDay as $weekday => $shifts) {
             // $weekday: 1..7 → offset 0..6 from Monday.

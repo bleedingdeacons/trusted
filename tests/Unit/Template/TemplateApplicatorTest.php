@@ -77,6 +77,18 @@ it('maps template posts to their titles for the options list', function () {
     expect(array_map('strval', $this->applicator->options()))->toBe(['3' => 'Template 3', '4' => 'Template 4']);
 });
 
+it('knows a published template from anything else', function (string $type, string $status, bool $expected) {
+    Functions\when('get_post_type')->justReturn($type);
+    Functions\when('get_post_status')->justReturn($status);
+
+    expect($this->applicator->exists(5))->toBe($expected);
+})->with([
+    'published' => [\TRUSTED_TEMPLATE_POST_TYPE, 'publish', true],
+    'binned'    => [\TRUSTED_TEMPLATE_POST_TYPE, 'trash', false],
+    'a page'    => ['page', 'publish', false],
+    'no post'   => ['', '', false],
+]);
+
 it('parses each day of a template', function () {
     mondayShifts('09:00-12:00 | Morning');
 
@@ -124,6 +136,15 @@ describe('apply', function () {
             // The old slot at 08:00 was cleared, so only the new one remains.
             ->and($this->rota->findForWeek('2026-07-20'))->toHaveCount(1);
     });
+
+    it('keeps the week when the template it would be replaced from has no shifts', function (string $lines) {
+        $this->rota->save($this->factory->create('2026-07-20', '08:00', '09:00', 'Old'));
+        mondayShifts($lines);
+
+        expect($this->applicator->hasShifts(5))->toBeFalse()
+            ->and($this->applicator->apply(5, '2026-07-20', true))->toBe([])
+            ->and($this->rota->findForWeek('2026-07-20'))->toHaveCount(1);
+    })->with(['empty or missing' => [''], 'nothing readable' => ['not a shift']]);
 
     it('pre-assigns a named responder', function () {
         $applicator = templateApplicator($this->rota, $this->assignments, [new ResponderStub(id: 7, anonymousName: 'John D')]);
