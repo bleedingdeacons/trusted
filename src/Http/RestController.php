@@ -510,6 +510,16 @@ final class RestController
             return new WP_Error('trusted_invalid', __('template_id and week_start are required.', 'trusted'), ['status' => 400]);
         }
 
+        // Refused before the applicator is asked, so that "replace" never
+        // clears a week it has nothing to fill with.
+        if (! $this->applicator->exists($templateId)) {
+            return new WP_Error('trusted_not_found', __('That template no longer exists. The week has not been changed.', 'trusted'), ['status' => 404]);
+        }
+
+        if (! $this->applicator->hasShifts($templateId)) {
+            return new WP_Error('trusted_template_empty', __('That template has no shifts. The week has not been changed.', 'trusted'), ['status' => 422]);
+        }
+
         $weekStart = $this->mondayOf($weekStart);
         $created   = $this->applicator->apply($templateId, $weekStart, $replace);
 
